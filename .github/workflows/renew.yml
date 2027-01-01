@@ -49,7 +49,7 @@ jobs:
         env:
           EMAIL: ${{ matrix.email }}
           PASSWORD: ${{ secrets.PASSWORD }}
-          TG_BOT_TOKEN: [REDACTED] secrets.TG_BOT_TOKEN }}
+          TG_BOT_TOKEN: ${{secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           PYTHONUTF8: "1"
           PYTHONIOENCODING: "utf-8"
@@ -67,7 +67,7 @@ jobs:
         if: always()
         shell: bash
         env:
-          GH_TOKEN: [REDACTED] github.token }}
+          GH_TOKEN: ${{github.token }}
         run: |
           runs=$(gh run list --workflow="${{ github.workflow }}" --limit=100 --json databaseId --jq '.[].databaseId')
           count=0
