@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        email: ${{ fromJSON(secrets.EMAILS) }}
+            email: ${{ fromJSON(vars.EMAILS) }}
 
     steps:
       - uses: actions/checkout@v6
