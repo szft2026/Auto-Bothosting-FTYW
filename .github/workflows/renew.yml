@@ -2,7 +2,7 @@ name: Auto Renew Bot-hosting
 
 on:
   schedule:
-    - cron: '0 11 * * *' #  每天 UTC 11:00 = 北京时间 19:00
+    - cron: '0 11 * * *' # 每天 UTC 11:00 = 北京时间 19:00
   workflow_dispatch:
 
 jobs:
@@ -11,6 +11,11 @@ jobs:
     permissions:
       actions: write
       contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        email: ${{ fromJSON(secrets.EMAILS) }}
 
     steps:
       - uses: actions/checkout@v6
@@ -31,31 +36,24 @@ jobs:
         shell: pwsh
         env:
           NODE_LINK: ${{ secrets.NODE_LINK }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./setup_proxy.ps1
+
+      - name: 🕒 间隔 30 分钟
+        if: ${{ strategy.job-index != 0 }}
+        shell: pwsh
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./setup_proxy.ps1
+          Write-Host "第 ${{ strategy.job-index }} 个账号，等待 30 分钟后开始..."
+          Start-Sleep -Seconds 1800
 
       - name: 🚀 运行续期脚本
         env:
-          EMAIL: ${{ secrets.EMAIL }}
+          EMAIL: ${{ matrix.email }}
           PASSWORD: ${{ secrets.PASSWORD }}
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_BOT_TOKEN: [REDACTED] secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           PYTHONUTF8: "1"
           PYTHONIOENCODING: "utf-8"
-        run: |
-          python app.py
-
-      # - name: 📤 上传 Turnstile 调试截图
-      #   if: always()
-      #   uses: actions/upload-artifact@v6
-      #   with:
-      #     name: turnstile-debug
-      #     path: |
-      #       turnstile_debug.png
-      #       turnstile_after.png
-      #       turnstile_failed.png
-      #       ad_vignette.png
-      #     if-no-files-found: ignore
+        run: python app.py
 
       - name: 🧽 清理进程和临时文件
         if: always()
@@ -69,7 +67,7 @@ jobs:
         if: always()
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: [REDACTED] github.token }}
         run: |
           runs=$(gh run list --workflow="${{ github.workflow }}" --limit=100 --json databaseId --jq '.[].databaseId')
           count=0
